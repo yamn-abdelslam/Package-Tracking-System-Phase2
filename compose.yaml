@@ -1,0 +1,81 @@
+services:
+  database:
+    build:
+      context: ./database
+      dockerfile: Containerfile
+    image: localhost/package-tracking-database:phase2
+    container_name: package-tracking-database
+    environment:
+      MONGO_INITDB_ROOT_USERNAME_FILE: /run/secrets/mongo_user
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo_password
+    secrets:
+      - mongo_user
+      - mongo_password
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - package-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Containerfile
+    image: localhost/package-tracking-backend:phase2
+    container_name: package-tracking-backend
+    environment:
+      MONGO_HOST: database
+      MONGO_PORT: "27017"
+      MONGO_USER_FILE: /run/secrets/mongo_user
+      MONGO_PASSWORD_FILE: /run/secrets/mongo_password
+      DATABASE_NAME: package_tracking
+      JWT_SECRET_FILE: /run/secrets/jwt_secret
+      JWT_ALGORITHM: HS256
+    secrets:
+      - mongo_user
+      - mongo_password
+      - jwt_secret
+    depends_on:
+     - database
+    ports:
+      - "8001:8001"
+      - "8002:8002"
+      - "8003:8003"
+    networks:
+      - package-net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Containerfile
+    image: localhost/package-tracking-frontend:phase2
+    container_name: package-tracking-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    networks:
+      - package-net
+    restart: unless-stopped
+
+networks:
+  package-net:
+    driver: bridge
+
+volumes:
+  mongo_data:
+
+secrets:
+  mongo_user:
+    file: ./secrets/mongo_user.txt
+  mongo_password:
+    file: ./secrets/mongo_password.txt
+  jwt_secret:
+    file: ./secrets/jwt_secret.txt

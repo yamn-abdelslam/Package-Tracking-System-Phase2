@@ -1,0 +1,14 @@
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+COPY requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt \
+    && useradd --create-home --uid 10001 appuser
+COPY auth-service ./auth-service
+COPY orders-service ./orders-service
+COPY delivery-service ./delivery-service
+COPY start.sh ./start.sh
+RUN chmod 0755 ./start.sh && chown -R appuser:appuser /app
+USER appuser
+EXPOSE 8001 8002 8003
+CMD ["./start.sh"]

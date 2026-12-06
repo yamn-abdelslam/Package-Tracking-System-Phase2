@@ -1,0 +1,14 @@
+# Secrets and local credentials
+secrets/*.txt
+!.gitkeep
+.env
+**/.env
+# Dependencies and generated files
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+frontend/dist/
+# Git metadata from imported subprojects
+**/.git/
