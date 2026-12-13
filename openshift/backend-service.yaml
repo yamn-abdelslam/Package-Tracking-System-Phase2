@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - name: auth
+      port: 8001
+      targetPort: 8001
+      protocol: TCP
+    - name: orders
+      port: 8002
+      targetPort: 8002
+      protocol: TCP
+    - name: delivery
+      port: 8003
+      targetPort: 8003
+      protocol: TCP
